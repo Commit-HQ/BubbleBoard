@@ -2,6 +2,10 @@
 
 What's new in each version of BubbleBoard, newest first. The version an installation runs is in the footer of every page.
 
+## 1.6.1 (2026-12-26)
+
+- Teachers can attach files and pictures when they start a new inquiry. Sending one failed with "This no longer exists."; only an answer in an existing inquiry could carry files.
+
 ## 1.6.0 (2026-11-05)
 
 - The privacy policy says who is responsible for families' data: their kindergarten, by name if the installation sets it, and whoever runs BubbleBoard on the kindergarten's behalf. Its contact address is the installation's own, no longer the project's.
