@@ -556,6 +556,23 @@ describe('files on inquiries', () => {
 		await deleteConversation(f.db, store, f.staff, first.id);
 		expect(objects.size).toBe(0);
 	});
+	it('starts an inquiry with a file, which goes up before the inquiry is there', async () => {
+		const f = await fixture();
+		const { store } = objectStore();
+		const first = f.inquiry();
+		const file = createId();
+		const upload = (who: Identity) =>
+			uploadMessageFile(f.db, store, who, first.id, first.message, file, new Uint8Array([7]));
+		await expect(upload(f.parent)).rejects.toMatchObject({ status: 403 });
+		await upload(f.staff);
+		const started = { ...first, files: [file] };
+		expect(await startConversation(f.db, f.staff, started, monday)).toBe(true);
+		const response = await messageFileBytes(f.db, store, f.parent, first.id, first.message, file);
+		expect(new Uint8Array(await response.arrayBuffer())).toEqual(new Uint8Array([7]));
+		// A send that lost its answer tries again: the bytes are there, and so is the inquiry.
+		await expect(upload(f.staff)).rejects.toMatchObject({ body: { message: 'stored' } });
+		expect(await startConversation(f.db, f.staff, started, monday)).toBe(false);
+	});
 });
 describe('changing one message', () => {
 	it('lets a teacher change their own words, and nobody else’s, while the inquiry is open', async () => {

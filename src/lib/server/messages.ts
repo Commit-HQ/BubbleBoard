@@ -294,8 +294,10 @@ function checkAttaching(who: Identity, files: string[]) {
 
 /**
  * Stores the encrypted bytes of a file a teacher attaches, before the message naming it is sent, for staff
- * who may write in the conversation. A message that exists already must be that staff member's own in it, so
- * a send that lost its answer can upload the same bytes again, which `putObject` then refuses as `stored`.
+ * who may write in the conversation. The files of a new inquiry's first message come before the inquiry
+ * itself, so one that isn't there yet takes them; starting it checks its audience. A message that exists
+ * already must be that staff member's own in it, so a send that lost its answer can upload the same bytes
+ * again, which `putObject` then refuses as `stored`.
  */
 export async function uploadMessageFile(
 	db: D1Database,
@@ -307,7 +309,8 @@ export async function uploadMessageFile(
 	bytes: Uint8Array<ArrayBuffer>
 ) {
 	if (who.kind !== 'staff') error(403, 'forbidden');
-	await conversationFor(db, who, conversation);
+	if (await db.prepare('SELECT 1 FROM conversations WHERE id=?').bind(conversation).first())
+		await conversationFor(db, who, conversation);
 	const row = await db
 		.prepare('SELECT conversation_id AS conversation,author FROM messages WHERE id=?')
 		.bind(message)
